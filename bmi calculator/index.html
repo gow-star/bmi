@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Colorful BMI Calculator</title>
+  <style>
+    /* ---------- Simple reset & base ---------- */
+    * { box-sizing: border-box; }
+    html,body { height: 100%; margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; }
+    body {
+      display: grid;
+      place-items: center;
+      background: rgb(98, 98, 180);
+      padding: 28px;
+      color: #0b1020;
+    }
+
+    /* ---------- Card ---------- */
+    .card {
+      width: 420px;
+      max-width: 96%;
+      background: linear-gradient(180deg, rgba(197, 223, 211, 0.9), rgba(250,250,255,0.95));
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(16,24,40,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+      padding: 22px;
+      transition: transform 220ms ease;
+      overflow: hidden;
+    }
+    .card:active { transform: translateY(2px); }
+
+    header {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom: 14px;
+    }
+    .logo {
+      width:48px; height:48px; border-radius:12px;
+      background: linear-gradient(135deg,#7c5cff,#3dd4ff);
+      display:grid; place-items:center;
+      color:white; font-weight:700; font-size:18px;
+      box-shadow: 0 6px 20px rgba(125,79,255,0.18);
+    }
+    h1 { font-size:1.05rem; margin:0; }
+    p.lead { margin:0; font-size:0.85rem; color:#51607a; }
+
+    /* ---------- Form ---------- */
+    form { margin-top:12px; display:grid; gap:12px; }
+    .row { display:flex; gap:12px; }
+    label { font-size:0.85rem; color:#344055; display:block; margin-bottom:6px; }
+    input[type="number"] {
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(24,39,75,0.06);
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+      font-size:15px;
+      outline: none;
+      transition: box-shadow 160ms ease, border-color 160ms ease;
+    }
+    input[type="number"]:focus { box-shadow: 0 6px 18px rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.38); }
+
+    /* small helper text */
+    .hint { font-size:0.8rem; color:#6b7280; }
+
+    /* ---------- Buttons ---------- */
+    .controls { display:flex; gap:10px; margin-top:6px; }
+    button {
+      flex:1;
+      padding:10px 12px;
+      border-radius:10px;
+      border: none;
+      cursor: pointer;
+      font-weight:600;
+      font-size:14px;
+      transition: transform 150ms ease, box-shadow 150ms ease, opacity 120ms ease;
+    }
+    button:active { transform: translateY(1px); }
+    #calc {
+      background: linear-gradient(90deg,#6c5ce7,#3dd4ff);
+      color: white;
+      box-shadow: 0 8px 26px rgba(99,102,241,0.18);
+    }
+    #reset {
+      background: linear-gradient(90deg,#ff9a9e,#fecf6b);
+      color: #0b1020;
+      box-shadow: 0 8px 26px rgba(255,154,158,0.12);
+    }
+
+    /* ---------- Result box (colorful) ---------- */
+    #result {
+      margin-top:14px;
+      padding:14px;
+      border-radius:12px;
+      display:none;
+      color:white;
+      font-weight:700;
+      transition: transform 220ms ease, opacity 220ms ease;
+    }
+    /* color variants */
+    .res-under { background: linear-gradient(90deg,#ffd27a,#ffb86b); color:#3b2f00; } /* under: warm yellow */
+    .res-normal { background: linear-gradient(90deg,#6ee7b7,#10b981); } /* normal: green */
+    .res-over { background: linear-gradient(90deg,#ffd88a,#ff7a7a); color:#3b170f; } /* overweight orange/red */
+    .res-obese { background: linear-gradient(90deg,#f093fb,#f5576c); } /* obese: pink/red */
+
+    /* small subtext inside result */
+    .result-sub { font-weight:600; font-size:0.92rem; opacity:0.95; margin-top:8px; }
+
+    /* footer note */
+    .note { margin-top:10px; font-size:0.82rem; color:#55607a; }
+
+    /* responsive adjustments */
+    @media (max-width:420px) {
+      .row { flex-direction:column; }
+      .logo { width:44px; height:44px; font-size:16px; }
+      .card { padding:16px; border-radius:14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="title">
+    <header>
+      <div class="logo">BMI</div>
+      <div>
+        <h1 id="title">Modern BMI Calculator</h1>
+        <p class="lead">Enter your age, height and weight — get BMI, category and target weight range.</p>
+      </div>
+    </header>
+
+    <form id="bmiForm" onsubmit="return false" aria-describedby="formhelp">
+      <div class="row">
+        <div style="flex:0 0 36%;">
+          <label for="age">Age (yrs)</label>
+          <input id="age" type="number" min="1" max="120" placeholder="e.g. 28">
+        </div>
+
+        <div style="flex:1;">
+          <label for="height">Height (cm)</label>
+          <input id="height" type="number" min="30" max="300" placeholder="e.g. 170">
+        </div>
+      </div>
+
+      <div>
+        <label for="weight">Weight (kg)</label>
+        <input id="weight" type="number" min="1" max="600" placeholder="e.g. 72">
+      </div>
+
+      <div class="hint" id="formhelp">BMI formula: <strong>weight ÷ (height in meters)²</strong>. Normal BMI = 18.5–24.9</div>
+
+      <div class="controls" style="margin-top:12px">
+        <button id="calc" type="button" aria-label="Calculate BMI">Calculate</button>
+        <button id="reset" type="button" aria-label="Reset form">Reset</button>
+      </div>
+
+      <div id="result" role="status" aria-live="polite"></div>
+
+      <div class="note" id="noteArea"></div>
+    </form>
+  </main>
+
+  <script>
+    // ----------------- Helpers -----------------
+    const el = id => document.getElementById(id);
+    const toFixed1 = n => Math.round(n * 10) / 10; // one decimal but avoids string rounding oddities
+
+    // Elements
+    const ageEl = el('age'), heightEl = el('height'), weightEl = el('weight');
+    const calcBtn = el('calc'), resetBtn = el('reset');
+    const resultBox = el('result'), noteArea = el('noteArea');
+
+    // Calculate and display result
+    calcBtn.addEventListener('click', () => {
+      // read inputs
+      const age = Number(ageEl.value);
+      const heightCm = Number(heightEl.value);
+      const weightKg = Number(weightEl.value);
+
+      // basic validation
+      if (!heightCm || heightCm <= 0 || !weightKg || weightKg <= 0) {
+        alert('Please enter valid height and weight values.');
+        return;
+      }
+
+      // compute BMI
+      const h = heightCm / 100;
+      const rawBmi = weightKg / (h * h);
+      const bmi = toFixed1(rawBmi);
+
+      // determine category
+      let category = '', variantClass = '';
+      if (bmi < 18.5) { category = 'Underweight'; variantClass = 'res-under'; }
+      else if (bmi < 25) { category = 'Normal weight'; variantClass = 'res-normal'; }
+      else if (bmi < 30) { category = 'Overweight'; variantClass = 'res-over'; }
+      else { category = 'Obese'; variantClass = 'res-obese'; }
+
+      // calculate target weight range for BMI 18.5 - 24.9
+      const minNormal = 18.5 * h * h;
+      const maxNormal = 24.9 * h * h;
+      const minNormal1 = toFixed1(minNormal);
+      const maxNormal1 = toFixed1(maxNormal);
+
+      // how much to gain/lose to reach nearest normal
+      let advice = '';
+      if (bmi < 18.5) {
+        const needGain = toFixed1(minNormal - weightKg);
+        advice = `You need to gain about ${needGain} kg to reach a BMI of ${minNormal1}.`;
+      } else if (bmi > 24.9) {
+        const needLose = toFixed1(weightKg - maxNormal);
+        advice = `You need to lose about ${needLose} kg to reach a BMI of ${maxNormal1}.`;
+      } else {
+        advice = `Great — your weight is within the normal range. Maintain a healthy routine!`;
+      }
+
+      // special note for minors
+      let extraNote = '';
+      if (!Number.isNaN(age) && age < 18) {
+        extraNote = 'Note: For children and teens (under 18) BMI interpretation uses growth charts — consult a pediatrician.';
+      }
+
+      // show result
+      resultBox.style.display = 'block';
+      resultBox.className = ''; // reset classes
+      resultBox.classList.add(variantClass);
+      resultBox.innerHTML = `
+        <div style="font-size:1.15rem">BMI: <strong>${bmi}</strong> — ${category}</div>
+        <div class="result-sub" style="font-weight:600; opacity:0.96;">
+          Healthy weight for ${heightCm} cm: <strong>${minNormal1} kg</strong> — <strong>${maxNormal1} kg</strong>
+        </div>
+        <div class="result-sub" style="font-weight:600; font-size:0.95rem; opacity:0.95; margin-top:8px;">
+          ${advice}
+        </div>
+      `;
+
+      // show note area (age info, gentle guidance)
+      noteArea.textContent = extraNote;
+    });
+
+    // Reset handler
+    resetBtn.addEventListener('click', () => {
+      ageEl.value = '';
+      heightEl.value = '';
+      weightEl.value = '';
+      resultBox.style.display = 'none';
+      noteArea.textContent = '';
+    });
+
+    // small UX: press Enter in inputs triggers calculate
+    [ageEl, heightEl, weightEl].forEach(input => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          calcBtn.click();
+          e.preventDefault();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
